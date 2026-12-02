@@ -2,7 +2,6 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useAuth } from "../lib/auth-context";
 import { API_BASE_URL } from "../lib/api";
 
 type Crop = {
@@ -127,7 +126,6 @@ const typeColors = {
 };
 
 export default function CropSelection() {
-  const { user, token, logout } = useAuth();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"All" | "Vegetable" | "Fruit" | "Herb">("All");
   const [selected, setSelected] = useState<Crop | null>(null);
@@ -255,7 +253,7 @@ export default function CropSelection() {
       }
     }
 
-    let rotX = 0.26;
+    const rotX = 0.26;
     let rotY = 0;
     let targetRotY = 0;
     let time = 0;
@@ -865,15 +863,6 @@ export default function CropSelection() {
           <Link href="/crop" className="nav-link active">Crops</Link>
           <Link href="/about" className="nav-link">About</Link>
           <Link href="/contact" className="nav-link">Contact</Link>
-          {token && user ? (
-            <div className="nav-user-pill">
-              <div className="nav-user-avatar">{user.name?.charAt(0) || "U"}</div>
-              <span>{user.name?.split(" ")[0]}</span>
-              <button onClick={() => logout()} className="nav-logout-btn">✕</button>
-            </div>
-          ) : (
-            <Link href="/login" className="nav-link" style={{ color: "var(--mint)" }}>Farmer Login ➔</Link>
-          )}
         </div>
         <button
           className="mobile-toggle"
@@ -891,13 +880,6 @@ export default function CropSelection() {
           <Link href="/crop" className="mobile-drawer-link active" onClick={() => setMobileMenuOpen(false)}>🌾 Crop Directory</Link>
           <Link href="/about" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>👥 About Engineering Team</Link>
           <Link href="/contact" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>📬 Contact Support</Link>
-          {token ? (
-            <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="mobile-drawer-link" style={{ background: "none", border: "none", width: "100%", textAlign: "left", cursor: "pointer", color: "#ef4444" }}>
-              🚪 Sign Out
-            </button>
-          ) : (
-            <Link href="/login" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>🔑 Farmer Login</Link>
-          )}
         </div>
       )}
 

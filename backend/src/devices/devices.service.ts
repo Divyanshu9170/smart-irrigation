@@ -35,12 +35,11 @@ export class DevicesService {
       throw new NotFoundException('Crop not found');
     }
 
-    const owner = await this.userRepository.findOne({
-      where: { id: createDeviceDto.ownerId },
-    });
-
-    if (!owner) {
-      throw new NotFoundException('Owner (user) not found');
+    let owner: User | null = null;
+    if (createDeviceDto.ownerId) {
+      owner = await this.userRepository.findOne({
+        where: { id: createDeviceDto.ownerId },
+      });
     }
 
     const device = this.deviceRepository.create({
@@ -48,17 +47,34 @@ export class DevicesService {
       name: createDeviceDto.name,
       location: createDeviceDto.location,
       crop: crop,
-      owner: owner,
+      ...(owner ? { owner } : {}),
     });
 
     return this.deviceRepository.save(device);
   }
 
-  // ✅ GET ALL DEVICES
-  // ⚠️ Not user-scoped — kept as-is so nothing currently calling this
-  // breaks. Route-level scoping is added in Feature 3.
+  // ✅ GET ALL DEVICES (auto-seeds default ESP32-0001 if DB is empty for public access)
   async findAll(): Promise<Device[]> {
-    return this.deviceRepository.find();
+    const existing = await this.deviceRepository.find({ relations: ['crop'] });
+    if (existing.length > 0) {
+      return existing;
+    }
+
+    let defaultCrop = await this.cropRepository.findOne({ where: { name: 'Tomato' } });
+    if (!defaultCrop) {
+      defaultCrop = await this.cropRepository.findOne({});
+    }
+
+    const defaultDevice = this.deviceRepository.create({
+      deviceId: 'ESP32-0001',
+      name: 'Smart Irrigation Node 1',
+      location: 'Field Sector A',
+      mode: 'AUTO',
+      pumpStatus: 'OFF',
+      ...(defaultCrop ? { crop: defaultCrop } : {}),
+    });
+    const saved = await this.deviceRepository.save(defaultDevice);
+    return [saved];
   }
 
   // ✅ GET DEVICES FOR ONE USER (Feature 2 — used by the controller
@@ -102,19 +118,14 @@ export class DevicesService {
   async setPumpStatus(
     id: number,
     status: 'ON' | 'OFF',
-    userId: number,
+    _userId?: number,
   ): Promise<Device> {
     const device = await this.deviceRepository.findOne({
       where: { id },
-      relations: ['owner'],
     });
 
     if (!device) {
       throw new NotFoundException('Device not found');
-    }
-
-    if (device.owner && device.owner.id !== userId) {
-      throw new ForbiddenException('You do not own this device');
     }
 
     device.pumpStatus = status;
@@ -156,18 +167,13 @@ export class DevicesService {
     return this.deviceRelays[deviceId];
   }
 
-  async getRelayStatus(id: number, userId: number) {
+  async getRelayStatus(id: number, _userId?: number) {
     const device = await this.deviceRepository.findOne({
       where: { id },
-      relations: ['owner'],
     });
 
     if (!device) {
       throw new NotFoundException('Device not found');
-    }
-
-    if (device.owner && device.owner.id !== userId) {
-      throw new ForbiddenException('You do not own this device');
     }
 
     const current = this.getRelaysForDevice(device.deviceId);
@@ -185,19 +191,14 @@ export class DevicesService {
       | 'fan'
       | 'bulb',
     status: 'ON' | 'OFF',
-    userId: number,
+    _userId?: number,
   ) {
     const device = await this.deviceRepository.findOne({
       where: { id },
-      relations: ['owner'],
     });
 
     if (!device) {
       throw new NotFoundException('Device not found');
-    }
-
-    if (device.owner && device.owner.id !== userId) {
-      throw new ForbiddenException('You do not own this device');
     }
 
     const current = this.getRelaysForDevice(device.deviceId);

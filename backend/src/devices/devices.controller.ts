@@ -4,15 +4,12 @@ import {
   Post,
   Body,
   Param,
-  UseGuards,
-  Request,
   Res,
   HttpStatus,
 } from '@nestjs/common';
 import type { Response } from 'express';
 
 import { DevicesService } from './devices.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 let activeCameraUrl = 'http://10.97.53.164';
 let lastCameraPing: Date | null = null;
@@ -82,19 +79,14 @@ export class DevicesController {
     }
   }
 
-  @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() body: any, @Request() req: any) {
-    return this.devicesService.create({
-      ...body,
-      ownerId: req.user.id,
-    });
+  create(@Body() body: any) {
+    return this.devicesService.create(body);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get()
-  findAll(@Request() req: any) {
-    return this.devicesService.findAllForUser(req.user.id);
+  findAll() {
+    return this.devicesService.findAll();
   }
 
   // 🌾 Get active crop profile and current operational mode
@@ -124,23 +116,19 @@ export class DevicesController {
     return this.devicesService.setDeviceMode(body?.mode || 'AUTO', body?.deviceId);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Post(':id/pump')
   setPump(
     @Param('id') id: number,
     @Body() body: { status: 'ON' | 'OFF' },
-    @Request() req: any,
   ) {
-    return this.devicesService.setPumpStatus(id, body.status, req.user.id);
+    return this.devicesService.setPumpStatus(id, body.status);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get(':id/relay')
-  getRelayStatus(@Param('id') id: number, @Request() req: any) {
-    return this.devicesService.getRelayStatus(id, req.user.id);
+  getRelayStatus(@Param('id') id: number) {
+    return this.devicesService.getRelayStatus(id);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Post(':id/relay')
   setRelay(
     @Param('id') id: number,
@@ -155,13 +143,11 @@ export class DevicesController {
         | 'bulb';
       status: 'ON' | 'OFF';
     },
-    @Request() req: any,
   ) {
     return this.devicesService.setRelay(
       id,
       body.relay,
       body.status,
-      req.user.id,
     );
   }
 }

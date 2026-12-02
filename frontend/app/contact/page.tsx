@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "../lib/auth-context";
+import { API_BASE_URL } from "../lib/api";
 
 export default function Contact() {
-  const { user, token, logout } = useAuth();
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -21,7 +20,7 @@ export default function Contact() {
     setLoading(true);
 
     try {
-      const response = await fetch("https://smart-irrigation-1-mawh.onrender.com/contact", {
+      const response = await fetch(`${API_BASE_URL}/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -480,15 +479,6 @@ export default function Contact() {
           <Link href="/crop" className="nav-link">Crops</Link>
           <Link href="/about" className="nav-link">About</Link>
           <Link href="/contact" className="nav-link active">Contact</Link>
-          {token && user ? (
-            <div className="nav-user-pill">
-              <div className="nav-user-avatar">{user.name?.charAt(0) || "U"}</div>
-              <span>{user.name?.split(" ")[0]}</span>
-              <button onClick={() => logout()} className="nav-logout-btn">✕</button>
-            </div>
-          ) : (
-            <Link href="/login" className="nav-link" style={{ color: "var(--mint)" }}>Farmer Login ➔</Link>
-          )}
         </div>
         <button
           className="mobile-toggle"
@@ -506,13 +496,6 @@ export default function Contact() {
           <Link href="/crop" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>🌾 Crop Directory</Link>
           <Link href="/about" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>👥 About Engineering Team</Link>
           <Link href="/contact" className="mobile-drawer-link active" onClick={() => setMobileMenuOpen(false)}>📬 Contact Support</Link>
-          {token ? (
-            <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="mobile-drawer-link" style={{ background: "none", border: "none", width: "100%", textAlign: "left", cursor: "pointer", color: "#ef4444" }}>
-              🚪 Sign Out
-            </button>
-          ) : (
-            <Link href="/login" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>🔑 Farmer Login</Link>
-          )}
         </div>
       )}
 

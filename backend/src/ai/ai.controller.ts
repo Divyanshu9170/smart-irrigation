@@ -1,7 +1,6 @@
 import {
   Controller,
   Post,
-  UseGuards,
   UseInterceptors,
   UploadedFile,
   BadRequestException,
@@ -10,15 +9,12 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
 import { AiService } from './ai.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('ai')
 export class AiController {
   constructor(private readonly aiService: AiService) {}
 
-  // 🔒 Feature 6: requires a logged-in user (per requirements).
-  // Accepts multipart/form-data with the file under the "image" field.
-  @UseGuards(JwtAuthGuard)
+  // Public leaf analysis endpoint; accepts multipart/form-data with "image" field.
   @Post('analyze')
   @UseInterceptors(
     FileInterceptor('image', {

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "../lib/auth-context";
 
 const teamMembers = [
   {
@@ -44,7 +43,6 @@ const teamMembers = [
 ];
 
 export default function About() {
-  const { user, token, logout } = useAuth();
   const [visible, setVisible] = useState(false);
   const [activeCard, setActiveCard] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -88,7 +86,7 @@ export default function About() {
       }
     }
 
-    let rotX = 0.28;
+    const rotX = 0.28;
     let rotY = 0;
     let targetRotY = 0;
     let time = 0;
@@ -593,15 +591,6 @@ export default function About() {
           <Link href="/crop" className="nav-link">Crops</Link>
           <Link href="/about" className="nav-link active">About</Link>
           <Link href="/contact" className="nav-link">Contact</Link>
-          {token && user ? (
-            <div className="nav-user-pill">
-              <div className="nav-user-avatar">{user.name?.charAt(0) || "U"}</div>
-              <span>{user.name?.split(" ")[0]}</span>
-              <button onClick={() => logout()} className="nav-logout-btn">✕</button>
-            </div>
-          ) : (
-            <Link href="/login" className="nav-link" style={{ color: "var(--mint)" }}>Farmer Login ➔</Link>
-          )}
         </div>
         <button
           className="mobile-toggle"
@@ -619,13 +608,6 @@ export default function About() {
           <Link href="/crop" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>🌾 Crop Directory</Link>
           <Link href="/about" className="mobile-drawer-link active" onClick={() => setMobileMenuOpen(false)}>👥 About Engineering Team</Link>
           <Link href="/contact" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>📬 Contact Support</Link>
-          {token ? (
-            <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="mobile-drawer-link" style={{ background: "none", border: "none", width: "100%", textAlign: "left", cursor: "pointer", color: "#ef4444" }}>
-              🚪 Sign Out
-            </button>
-          ) : (
-            <Link href="/login" className="mobile-drawer-link" onClick={() => setMobileMenuOpen(false)}>🔑 Farmer Login</Link>
-          )}
         </div>
       )}
 

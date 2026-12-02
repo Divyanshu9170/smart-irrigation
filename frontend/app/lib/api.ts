@@ -1,9 +1,11 @@
-// ✅ Central place for the backend URL + authenticated fetch helper.
-// API_BASE_URL is env-driven so the frontend never hardcodes
-// localhost:5000 — set NEXT_PUBLIC_API_URL in .env.local (dev) and in
-// your deployment platform's env vars (prod) to your deployed backend URL.
+// ✅ Central place for the backend URL + fetch helper.
+// API_BASE_URL is env-driven so local dev uses NEXT_PUBLIC_API_URL (.env.local)
+// and production builds default to the live Render backend if not overridden.
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === "production"
+    ? "https://smart-irrigation-1-mawh.onrender.com"
+    : "http://localhost:5000");
 
 const TOKEN_KEY = "agrosense_token";
 

@@ -14,7 +14,7 @@ async function bootstrap() {
   // 🤖 Feature 6 — serve uploads folder (AI analysis images)
   app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
-  await app.listen(5000, '0.0.0.0');
+  await app.listen(process.env.PORT || 5000, '0.0.0.0');
 }
 
 bootstrap().catch((err) => {

@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useAuth } from "./lib/auth-context";
-import { apiFetch, API_BASE_URL, getToken } from "./lib/api";
+import { apiFetch, API_BASE_URL } from "./lib/api";
 
 type SensorData = {
   id: number;
@@ -62,8 +60,6 @@ type ActiveCrop = {
 };
 
 export default function Home() {
-  const router = useRouter();
-  const { token, user, loading: authLoading, logout } = useAuth();
   // 📊 Fallback baseline reading if hardware is offline (with calibrated pH 6.5)
   const DEFAULT_FALLBACK_READING: SensorData = {
     id: 1,
@@ -135,13 +131,6 @@ export default function Home() {
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [aiUploadHistory, setAiUploadHistory] = useState<AiAnalysisResult[]>([]);
-
-  // Auth check
-  useEffect(() => {
-    if (!authLoading && !token) {
-      router.push("/login");
-    }
-  }, [authLoading, token, router]);
 
   const [cameraUrl, setCameraUrl] = useState<string>("http://10.97.53.164");
   const [camSettingsOpen, setCamSettingsOpen] = useState(false);
@@ -311,14 +300,12 @@ export default function Home() {
   };
 
   useEffect(() => {
-    if (!token) return;
     loadData();
     const interval = setInterval(loadData, 5000);
     return () => clearInterval(interval);
-  }, [token]);
+  }, []);
 
   useEffect(() => {
-    if (!token) return;
     const loadDevices = async () => {
       try {
         const response = await apiFetch("/devices");
@@ -331,7 +318,7 @@ export default function Home() {
     loadDevices();
     const interval = setInterval(loadDevices, 10000);
     return () => clearInterval(interval);
-  }, [token]);
+  }, []);
 
   const togglePump = async () => {
     const device = devices[0];
@@ -523,10 +510,8 @@ export default function Home() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const authToken = getToken();
       const response = await fetch(`${API_BASE_URL}/ai/analyze`, {
         method: "POST",
-        headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
         body: formData,
       });
 
@@ -1801,14 +1786,6 @@ export default function Home() {
               <span className="pulse-dot"></span>
               {isOnline ? "ESP32-0001 ONLINE" : "ESP32 STANDBY"}
             </div>
-
-            {user ? (
-              <button className="auth-chip" onClick={() => { logout(); router.push("/login"); }}>
-                Logout ({user.name})
-              </button>
-            ) : (
-              <Link href="/login" className="auth-chip">Login</Link>
-            )}
 
             <button
               className="mobile-toggle"
